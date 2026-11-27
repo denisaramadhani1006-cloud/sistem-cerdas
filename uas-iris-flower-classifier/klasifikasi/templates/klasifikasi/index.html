@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iris Flower Classifier</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f6fa;
+            color: #243047;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        /* HEADER */
+        .header {
+            background: linear-gradient(135deg, #304b78, #5478ad);
+            padding: 32px;
+            border-radius: 18px;
+            color: white;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #e3eaf5;
+            line-height: 1.6;
+        }
+
+        .tag {
+            display: inline-block;
+            margin-top: 15px;
+            background: rgba(255,255,255,0.15);
+            padding: 8px 13px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        /* CARD */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 18px rgba(35,55,85,0.05);
+        }
+
+        .card h2 {
+            font-size: 20px;
+            margin-bottom: 12px;
+            color: #304b78;
+        }
+
+        .description {
+            font-size: 14px;
+            line-height: 1.7;
+            color: #69758a;
+            margin-bottom: 20px;
+        }
+
+        /* METRICS */
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .metric-card {
+            padding: 22px;
+            background: #f7f9fc;
+            border: 1px solid #e9edf4;
+            border-radius: 13px;
+        }
+
+        .metric-title {
+            font-size: 13px;
+            color: #6c7890;
+            margin-bottom: 12px;
+        }
+
+        .metric-value {
+            font-size: 27px;
+            font-weight: bold;
+            color: #304b78;
+        }
+
+        .metric-note {
+            font-size: 12px;
+            color: #8a95a8;
+            margin-top: 8px;
+        }
+
+        /* DATA SUMMARY */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .summary-card {
+            background: #f7f9fc;
+            border: 1px solid #e9edf4;
+            padding: 22px;
+            border-radius: 13px;
+        }
+
+        .summary-card h3 {
+            font-size: 13px;
+            color: #6c7890;
+            margin-bottom: 10px;
+        }
+
+        .summary-card p {
+            font-size: 26px;
+            font-weight: bold;
+            color: #304b78;
+        }
+
+        /* TWO COLUMN */
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            align-items: stretch;
+        }
+
+        /* DISTRIBUTION */
+        .chart-item {
+            margin-bottom: 23px;
+        }
+
+        .chart-label {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 9px;
+        }
+
+        .chart-track {
+            height: 12px;
+            background: #edf1f7;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .chart-bar {
+            height: 100%;
+            background: #4567a5;
+            border-radius: 20px;
+        }
+
+        .chart-bar.versicolor {
+            background: #7194c5;
+        }
+
+        .chart-bar.virginica {
+            background: #99b1d6;
+        }
+
+        /* CONFUSION MATRIX HEATMAP */
+        .matrix-wrapper {
+            overflow-x: auto;
+        }
+
+        .matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        .matrix-table th,
+        .matrix-table td {
+            border: 1px solid #e6eaf1;
+            padding: 13px 9px;
+            text-align: center;
+        }
+
+        .matrix-table th {
+            background: #304b78;
+            color: white;
+        }
+
+        .matrix-label {
+            font-weight: bold;
+        }
+
+        .heatmap-cell {
+            transition: 0.2s;
+            font-weight: bold;
+        }
+
+        .heatmap-cell.level-0 {
+            background: #e2e7ee;
+            color: #243047;
+        }
+
+        .heatmap-cell.level-1 {
+            background: #c8d2e1;
+            color: #243047;
+        }
+
+        .heatmap-cell.level-2 {
+            background: #7188aa;
+            color: white;
+        }
+
+        .heatmap-cell.level-3 {
+            background: #304b78;
+            color: white;
+        }
+
+        .heatmap-cell:hover {
+            transform: scale(1.05);
+        }
+
+        .heatmap-note {
+            font-size: 12px;
+            color: #69758a;
+            margin-top: 15px;
+            line-height: 1.7;
+        }
+
+        /* PREDICTION */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 9px;
+            color: #43516a;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce3ee;
+            border-radius: 9px;
+            font-size: 14px;
+            background: #fbfcfe;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #5478ad;
+            box-shadow: 0 0 0 3px rgba(84,120,173,0.12);
+        }
+
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: #304b78;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #253c64;
+        }
+
+        /* RESULT */
+        .result {
+            margin-top: 22px;
+            padding: 23px;
+            background: #eef4ff;
+            border: 1px solid #d4e1f6;
+            border-radius: 13px;
+            text-align: center;
+        }
+
+        .result-label {
+            font-size: 14px;
+            color: #647693;
+            margin-bottom: 10px;
+        }
+
+        .result-value {
+            font-size: 25px;
+            font-weight: bold;
+            color: #304b78;
+        }
+
+        /* SOURCE */
+        .source-box {
+            background: #f7f9fc;
+            border: 1px solid #e9edf4;
+            border-radius: 12px;
+            padding: 18px;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        .source-box a {
+            color: #4567a5;
+            word-break: break-word;
+        }
+
+        /* FOOTER */
+        footer {
+            background: linear-gradient(135deg, #304b78, #5478ad);
+            border-radius: 14px;
+            text-align: center;
+            padding: 22px 15px;
+            margin-top: 30px;
+            color: #dce6f5;
+            font-size: 13px;
+        }
+
+        .footer-title {
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .footer-text {
+            font-size: 12px;
+            line-height: 1.6;
+            color: #dce6f5;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .metrics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px 10px;
+            }
+
+            .header {
+                padding: 24px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .metrics {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .metric-card {
+                padding: 16px;
+            }
+
+            .metric-value {
+                font-size: 22px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 11px;
+            }
+
+            th, td {
+                padding: 9px 5px;
+            }
+
+            footer {
+                padding: 20px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+    <div class="header">
+        <h1>Iris Flower Classifier</h1>
+
+        <p>
+            Aplikasi klasifikasi bunga Iris menggunakan algoritma
+            K-Nearest Neighbor (KNN) berdasarkan empat karakteristik bunga.
+        </p>
+
+        <div class="tag">
+            Sistem Cerdas | Machine Learning
+        </div>
+    </div>
+
+    <!-- INFORMASI APLIKASI -->
+    <div class="card">
+        <h2>Tentang Aplikasi</h2>
+
+        <p class="description">
+            Aplikasi ini digunakan untuk mengklasifikasikan jenis bunga Iris
+            berdasarkan Sepal Length, Sepal Width, Petal Length,
+            dan Petal Width. Model menggunakan algoritma K-Nearest Neighbor
+            dengan nilai K = 3 untuk menentukan jenis bunga berdasarkan
+            data karakteristik yang dimasukkan.
+        </p>
+    </div>
+
+    <!-- EVALUASI -->
+    <div class="card">
+        <h2>Evaluasi Model</h2>
+
+        <p class="description">
+            Evaluasi model dilakukan menggunakan data testing sebesar 30%
+            dari dataset. Nilai evaluasi dihitung menggunakan weighted average
+            untuk Precision, Recall, dan F1-Score.
+        </p>
+
+        <div class="metrics">
+
+            <div class="metric-card">
+                <div class="metric-title">Accuracy</div>
+                <div class="metric-value">{{ akurasi }}%</div>
+                <div class="metric-note">Ketepatan keseluruhan</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-title">Precision</div>
+                <div class="metric-value">{{ precision }}%</div>
+                <div class="metric-note">Ketepatan prediksi</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-title">Recall</div>
+                <div class="metric-value">{{ recall }}%</div>
+                <div class="metric-note">Kemampuan mengenali kelas</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-title">F1-Score</div>
+                <div class="metric-value">{{ f1 }}%</div>
+                <div class="metric-note">Gabungan Precision dan Recall</div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- DATA SUMMARY -->
+    <div class="card">
+        <h2>Ringkasan Dataset</h2>
+
+        <p class="description">
+            Dataset dibagi menjadi data training dan testing
+            dengan perbandingan 70% dan 30%.
+        </p>
+
+        <div class="summary-grid">
+
+            <div class="summary-card">
+                <h3>Total Dataset</h3>
+                <p>{{ jumlah_data }}</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Data Training</h3>
+                <p>{{ data_training }}</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Data Testing</h3>
+                <p>{{ data_testing }}</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- DISTRIBUSI DAN MATRIX -->
+    <div class="two-column">
+
+        <!-- DISTRIBUSI DATA -->
+        <div class="card">
+            <h2>Distribusi Dataset</h2>
+
+            <p class="description">
+                Jumlah data untuk setiap spesies bunga dalam dataset.
+            </p>
+
+            {% for item in distribusi %}
+            <div class="chart-item">
+
+                <div class="chart-label">
+                    <span>{{ item.label }}</span>
+                    <span>{{ item.jumlah }} data</span>
+                </div>
+
+                <div class="chart-track">
+                    <div class="chart-bar {{ item.class }}"
+                         style="width: {{ item.persen }}%;">
+                    </div>
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+        <!-- CONFUSION MATRIX HEATMAP -->
+        <div class="card">
+            <h2>Confusion Matrix</h2>
+
+            <p class="description">
+                Perbandingan antara kelas sebenarnya dan hasil prediksi model.
+            </p>
+
+            <div class="matrix-wrapper">
+                <table class="matrix-table">
+
+                    <thead>
+                        <tr>
+                            <th>Aktual / Prediksi</th>
+
+                            {% for label in labels %}
+                            <th>{{ label }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for row in confusion_heatmap %}
+                        <tr>
+                            <th class="matrix-label">{{ row.label }}</th>
+
+                            {% for cell in row.values %}
+                            <td class="heatmap-cell level-{{ cell.level }}">
+                                {{ cell.value }}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            <p class="heatmap-note">
+                Warna yang semakin pekat menunjukkan jumlah data yang semakin besar.
+                Nilai diagonal menunjukkan prediksi yang benar.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- PREDIKSI -->
+    <div class="card">
+        <h2>Prediksi Jenis Bunga</h2>
+
+        <p class="description">
+            Masukkan nilai karakteristik bunga Iris pada kolom berikut.
+            Model akan menentukan jenis bunga berdasarkan data yang dimasukkan.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Sepal Length (cm)</label>
+                    <input type="number"
+                           step="any"
+                           name="sepal_length"
+                           placeholder="Contoh: 5.1"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Sepal Width (cm)</label>
+                    <input type="number"
+                           step="any"
+                           name="sepal_width"
+                           placeholder="Contoh: 3.5"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Petal Length (cm)</label>
+                    <input type="number"
+                           step="any"
+                           name="petal_length"
+                           placeholder="Contoh: 1.4"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Petal Width (cm)</label>
+                    <input type="number"
+                           step="any"
+                           name="petal_width"
+                           placeholder="Contoh: 0.2"
+                           required>
+                </div>
+
+            </div>
+
+            <button type="submit">
+                Prediksi Jenis Bunga
+            </button>
+
+        </form>
+
+        {% if hasil %}
+        <div class="result">
+
+            <div class="result-label">
+                Hasil Klasifikasi
+            </div>
+
+            <div class="result-value">
+                {{ hasil }}
+            </div>
+
+        </div>
+        {% endif %}
+
+    </div>
+
+    <!-- SUMBER -->
+    <div class="card">
+        <h2>Sumber Dataset</h2>
+
+        <div class="source-box">
+            <p>
+                Dataset Iris digunakan untuk proses pelatihan,
+                pengujian dan klasifikasi jenis bunga.
+            </p>
+
+            <p style="margin-top: 10px;">
+                <strong>Sumber:</strong>
+                <a href="https://archive.ics.uci.edu/dataset/53/iris"
+                   target="_blank">
+                    UCI Machine Learning Repository - Iris Dataset
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-title">Iris Flower Classifier</div>
+        <div class="footer-text">
+            Proyek UAS Sistem Cerdas · Algoritma K-Nearest Neighbor (KNN)
+        </div>
+    </footer>
+
+</div>
+
+</body>
+</html>
